@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-box p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: #F3D8DC; color: #9E4752; font-weight: 600;">
+                ✨ AESTHETIC CLINIC & SKINCARE
+            </span>
+            <h1 class="display-5 fw-bold mb-3" style="line-height: 1.2;">
+                Wujudkan Kulit Sehat & <span style="color: var(--rose-primary); font-style: italic;">Glowing</span> Alami
+            </h1>
+            <p class="text-muted mb-4" style="font-size: 1.05rem; max-width: 540px;">
+                Reservasi jadwal perawatan wajah & tubuh bersama terapis profesional kami, atau pesan rangkaian skincare pilihan langsung dari rumah.
+            </p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="#katalog-section" class="btn btn-rose px-4 py-2">
+                    Eksplor Layanan <i class="bi bi-arrow-down-short ms-1"></i>
+                </a>
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    <span class="text-warning fs-6">★★★★★</span>
+                    <span><strong>4.9/5</strong> dari 500+ Klien Puas</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+            <img src="https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=700" alt="Tari Beauty" class="img-fluid rounded-4 shadow" style="height: 310px; width: 100%; object-fit: cover;">
+        </div>
+    </div>
+</div>
+
+<div id="katalog-section" class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Menu Perawatan & Produk</h2>
+        <p class="text-muted small mb-0">Pilih kategori sesuai kebutuhan kulitmu hari ini</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('index') }}#katalog-section" class="btn btn-outline-rose btn-sm {% if not request.args.get('category') %}active{% endif %}">Semua</a>
+        <a href="{{ url_for('index', category='Perawatan Wajah') }}#katalog-section" class="btn btn-outline-rose btn-sm {% if request.args.get('category') == 'Perawatan Wajah' %}active{% endif %}">Perawatan Wajah</a>
+        <a href="{{ url_for('index', category='Perawatan Tubuh') }}#katalog-section" class="btn btn-outline-rose btn-sm {% if request.args.get('category') == 'Perawatan Tubuh' %}active{% endif %}">Perawatan Tubuh</a>
+        <a href="{{ url_for('index', category='Skincare') }}#katalog-section" class="btn btn-outline-rose btn-sm {% if request.args.get('category') == 'Skincare' %}active{% endif %}">Skincare</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for item in items %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card card-modern h-100">
+            <div class="position-relative overflow-hidden" style="height: 240px;">
+                <img src="{{ item.image_url }}" class="w-100 h-100" alt="{{ item.name }}" style="object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
+                <span class="badge rounded-pill position-absolute top-0 start-0 m-3 px-3 py-2 shadow-sm" style="background: rgba(255,255,255,0.92); color: var(--rose-primary); font-weight: 600;">
+                    {{ item.category }}
+                </span>
+            </div>
+            
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="font-serif fw-bold mb-2 fs-4">{{ item.name }}</h5>
+                <p class="card-text text-muted small flex-grow-1 mb-4">{{ item.description }}</p>
+                
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <div>
+                        <span class="d-block text-muted" style="font-size: 0.75rem;">Harga</span>
+                        <span class="fw-bold fs-5" style="color: var(--rose-primary);">Rp {{ "{:,}".format(item.price).replace(',', '.') }}</span>
+                    </div>
+                    
+                    {% if session.get('user_id') %}
+                        <button type="button" class="btn btn-rose" data-bs-toggle="modal" data-bs-target="#orderModal{{ item.id }}">
+                            {% if item.category == 'Skincare' %}
+                                <i class="bi bi-cart-plus me-1"></i> Beli
+                            {% else %}
+                                <i class="bi bi-calendar2-plus me-1"></i> Booking
+                            {% endif %}
+                        </button>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-rose">Login dulu</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if session.get('user_id') %}
+    <div class="modal fade" id="orderModal{{ item.id }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <form method="POST" action="{{ url_for('add_to_cart', item_id=item.id) }}">
+                    <div class="modal-header border-0 pb-0 pt-4 px-4">
+                        <div>
+                            <span class="badge rounded-pill mb-1" style="background-color: var(--rose-soft); color: var(--rose-primary);">{{ item.category }}</span>
+                            <h5 class="modal-title font-serif fw-bold fs-4">{{ item.name }}</h5>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        {% if item.category != 'Skincare' %}
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Tanggal Treatment</label>
+                                <input type="date" name="booking_date" class="form-control" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Sesi Jam</label>
+                                <select name="booking_time" class="form-select" required>
+                                    <option value="" disabled selected>Pilih Jam</option>
+                                    <option value="09:00 WIB">09:00 WIB</option>
+                                    <option value="11:00 WIB">11:00 WIB</option>
+                                    <option value="13:30 WIB">13:30 WIB</option>
+                                    <option value="15:30 WIB">15:30 WIB</option>
+                                    <option value="18:30 WIB">18:30 WIB</option>
+                                </select>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">
+                                {% if item.category == 'Skincare' %}Alamat Pengiriman Lengkap{% else %}Catatan / Kondisi Kulit (Opsional){% endif %}
+                            </label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="{% if item.category == 'Skincare' %}Jl. Mawar No. 10...{% else %}Contoh: Kulit sensitif{% endif %}" {% if item.category == 'Skincare' %}required{% endif %}></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-rose px-4">+ Masukkan Keranjang</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

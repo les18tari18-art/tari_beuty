@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card card-modern p-4">
+            <h4 class="font-serif fw-bold mb-1">Riwayat Booking & Pesanan Saya</h4>
+            <p class="text-muted small mb-4">Akun: <strong>{{ session.get('name') }}</strong> ({{ session.get('whatsapp') }})</p>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Layanan / Produk</th>
+                            <th>Jadwal</th>
+                            <th>Catatan</th>
+                            <th>Status & Pembayaran</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td>
+                                <strong>{{ b.item_name }}</strong><br>
+                                <span class="badge rounded-pill" style="background: var(--rose-soft); color: var(--rose-primary);">{{ b.category }}</span>
+                            </td>
+                            <td class="small">
+                                {% if b.booking_date != '-' %}
+                                    📅 {{ b.booking_date }}<br>
+                                    ⏰ {{ b.booking_time }}
+                                {% else %}
+                                    <span class="text-muted">Pengiriman Produk</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ b.notes or '-' }}</td>
+                            <td>
+                                {% if b.status == 'Dikonfirmasi' %}
+                                    <span class="badge bg-success">Dikonfirmasi</span>
+                                {% elif b.status == 'Selesai' %}
+                                    <span class="badge bg-primary">Selesai</span>
+                                {% elif b.status == 'Dibatalkan' %}
+                                    <span class="badge bg-danger">Dibatalkan</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ b.status }}</span>
+                                {% endif %}
+                                <div class="small text-muted mt-1">💳 {{ b.payment_method }}</div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Anda belum memiliki riwayat booking atau pesanan. <a href="{{ url_for('index') }}" style="color: var(--rose-primary);">Lihat katalog</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card card-modern p-4">
+            <h4 class="font-serif fw-bold mb-3"><i class="bi bi-cart3 me-2" style="color: var(--rose-primary);"></i>Keranjang Belanja & Booking</h4>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produk / Layanan</th>
+                            <th>Jadwal / Catatan</th>
+                            <th>Harga</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ item.image_url }}" class="rounded-3" style="width: 55px; height: 55px; object-fit: cover;">
+                                    <div>
+                                        <strong>{{ item.name }}</strong><br>
+                                        <span class="badge rounded-pill" style="background: var(--rose-soft); color: var(--rose-primary);">{{ item.category }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small text-muted">
+                                {% if item.booking_date != '-' %}
+                                    📅 {{ item.booking_date }} ({{ item.booking_time }})<br>
+                                {% endif %}
+                                {{ item.notes or '-' }}
+                            </td>
+                            <td class="fw-bold">Rp {{ "{:,}".format(item.price).replace(',', '.') }}</td>
+                            <td>
+                                <a href="{{ url_for('remove_from_cart', idx=loop.index0) }}" class="btn btn-outline-danger btn-sm rounded-pill">Hapus</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-5">
+                                Keranjang Anda masih kosong. <a href="{{ url_for('index') }}" style="color: var(--rose-primary);" class="fw-bold">Pilih produk/layanan dulu</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-modern p-4">
+            <h5 class="font-serif fw-bold mb-3">Ringkasan Checkout</h5>
+            <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                <span class="text-muted">Total Pembayaran</span>
+                <span class="fw-bold fs-5" style="color: var(--rose-primary);">Rp {{ "{:,}".format(total).replace(',', '.') }}</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('checkout') }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nama Pemesan</label>
+                    <input type="text" name="customer_name" class="form-control" value="{{ session.get('name') }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nomor WhatsApp</label>
+                    <input type="text" name="whatsapp" class="form-control" value="{{ session.get('whatsapp') }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Metode Pembayaran</label>
+                    <select name="payment_method" class="form-select" required>
+                        <option value="" disabled selected>-- Pilih Metode Pembayaran --</option>
+                        <option value="Transfer Bank (BCA - 1234567890 a.n Tari Beauty)">Transfer Bank (BCA)</option>
+                        <option value="Transfer Bank (Mandiri - 0987654321 a.n Tari Beauty)">Transfer Bank (Mandiri)</option>
+                        <option value="QRIS (Scan di Kasir / WhatsApp)">QRIS</option>
+                        <option value="E-Wallet (DANA / GoPay / OVO)">E-Wallet (DANA / GoPay / OVO)</option>
+                        <option value="Bayar di Klinik / COD">Bayar di Klinik / COD</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-rose w-100 py-2" {% if not cart_items %}disabled{% endif %}>
+                    Checkout Sekarang <i class="bi bi-check-circle ms-1"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

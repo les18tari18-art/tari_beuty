@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card card-modern p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color: var(--rose-soft); color: var(--rose-primary);">WELCOME BACK</span>
+                <h3 class="font-serif fw-bold mb-1">Masuk ke Tari Beauty</h3>
+                <p class="text-muted small">Kelola jadwal treatment & pesanan skincaremu</p>
+            </div>
+            
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Masukkan username" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-rose w-100 py-2 mb-3">Masuk Sekarang</button>
+            </form>
+            
+            <div class="text-center small text-muted">
+                Belum punya akun? <a href="{{ url_for('register') }}" style="color: var(--rose-primary);" class="fw-bold text-decoration-none">Daftar di sini</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

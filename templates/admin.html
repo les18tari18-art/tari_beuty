@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Form Tambah Item -->
+    <div class="col-md-4">
+        <div class="card card-modern p-4">
+            <h5 class="font-serif fw-bold mb-3">Tambah Produk / Layanan</h5>
+            <form method="POST">
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Nama Item</label>
+                    <input type="text" name="name" class="form-control form-control-sm" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Kategori</label>
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="Perawatan Wajah">Perawatan Wajah</option>
+                        <option value="Perawatan Tubuh">Perawatan Tubuh</option>
+                        <option value="Skincare">Skincare</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Harga (Rp)</label>
+                    <input type="number" name="price" class="form-control form-control-sm" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">URL Gambar (Opsional)</label>
+                    <input type="url" name="image_url" class="form-control form-control-sm" placeholder="https://...">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Deskripsi</label>
+                    <textarea name="description" class="form-control form-control-sm" rows="2" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-rose w-100">Simpan ke Katalog</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Daftar Booking & Katalog -->
+    <div class="col-md-8">
+        <div class="card card-modern p-4 mb-4">
+            <h5 class="font-serif fw-bold mb-3">Jadwal Booking & Pesanan Masuk</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Pelanggan</th>
+                            <th>Layanan</th>
+                            <th>Jadwal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>
+                                <strong>{{ order.customer_name }}</strong><br>
+                                <a href="https://wa.me/{{ order.whatsapp }}" target="_blank" class="small text-decoration-none">📱 {{ order.whatsapp }}</a>
+                            </td>
+                            <td>
+                                {{ order.item_name }}<br>
+                                <span class="small text-muted">{{ order.notes }}</span><br>
+                                <span class="badge bg-light text-dark border mt-1">💳 {{ order.payment_method }}</span>
+                            </td>
+                            <td>
+                                {% if order.booking_date != '-' %}
+                                    <span class="badge bg-light text-dark border">📅 {{ order.booking_date }}</span><br>
+                                    <span class="badge bg-light text-dark border">⏰ {{ order.booking_time }}</span>
+                                {% else %}
+                                    <span class="small text-muted">Produk</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.status == 'Dikonfirmasi' %}
+                                    <span class="badge bg-success">Dikonfirmasi</span>
+                                {% elif order.status == 'Selesai' %}
+                                    <span class="badge bg-primary">Selesai</span>
+                                {% elif order.status == 'Dibatalkan' %}
+                                    <span class="badge bg-danger">Dibatalkan</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Menunggu</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('update_status', order_id=order.id, new_status='Dikonfirmasi') }}" class="btn btn-outline-success" title="Konfirmasi">✔</a>
+                                    <a href="{{ url_for('update_status', order_id=order.id, new_status='Selesai') }}" class="btn btn-outline-primary" title="Selesai">🏁</a>
+                                    <a href="{{ url_for('update_status', order_id=order.id, new_status='Dibatalkan') }}" class="btn btn-outline-danger" title="Batalkan">✖</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">Belum ada booking atau pesanan.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-modern p-4">
+            <h5 class="font-serif fw-bold mb-3">Kelola Katalog Aktif (Edit / Hapus)</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nama</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td><span class="badge bg-secondary">{{ item.category }}</span></td>
+                            <td>Rp {{ "{:,}".format(item.price).replace(',', '.') }}</td>
+                            <td>
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ item.id }}">Edit</button>
+                                <a href="{{ url_for('delete_item', id=item.id) }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Hapus item ini?')">Hapus</a>
+                            </td>
+                        </tr>
+
+                        <!-- Modal Edit Produk -->
+                        <div class="modal fade" id="editModal{{ item.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 rounded-4 shadow">
+                                    <form method="POST" action="{{ url_for('edit_item', id=item.id) }}">
+                                        <div class="modal-header border-0">
+                                            <h5 class="modal-title font-serif fw-bold">Edit: {{ item.name }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Nama Item</label>
+                                                <input type="text" name="name" class="form-control form-control-sm" value="{{ item.name }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Kategori</label>
+                                                <select name="category" class="form-select form-select-sm">
+                                                    <option value="Perawatan Wajah" {% if item.category == 'Perawatan Wajah' %}selected{% endif %}>Perawatan Wajah</option>
+                                                    <option value="Perawatan Tubuh" {% if item.category == 'Perawatan Tubuh' %}selected{% endif %}>Perawatan Tubuh</option>
+                                                    <option value="Skincare" {% if item.category == 'Skincare' %}selected{% endif %}>Skincare</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Harga (Rp)</label>
+                                                <input type="number" name="price" class="form-control form-control-sm" value="{{ item.price }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">URL Gambar</label>
+                                                <input type="url" name="image_url" class="form-control form-control-sm" value="{{ item.image_url }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Deskripsi</label>
+                                                <textarea name="description" class="form-control form-control-sm" rows="2" required>{{ item.description }}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer border-0">
+                                            <button type="button" class="btn btn-light btn-sm rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                                            <button type="submit" class="btn btn-rose btn-sm">Simpan Perubahan</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
